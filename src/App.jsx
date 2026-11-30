@@ -32,10 +32,8 @@ export default function App() {
   }, []);
 
   async function handleSearch(searchQuery) {
-    if (!apiKey) {
-      alert("Bitte zuerst API-Key eingeben.");
-      return false;
-    }
+    // Kein Pflicht-Check für den API-Key: Ohne Key kann der Cloudflare-Worker im
+    // Demo-Modus einen temporären Key einsetzen. Fehlt beides, meldet die API 401.
     if (!searchQuery || searchQuery.trim().length < 3) {
       alert("Bitte geben Sie mindestens 3 Zeichen ein.");
       return false;

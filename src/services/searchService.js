@@ -1,4 +1,10 @@
-const THKI_API_BASE_URL = import.meta.env.DEV ? "/thki/api/v1" : "https://chat.kiconnect.nrw/api/v1";
+// Lokal (npm run dev): Vite-Proxy aus vite.config.js.
+// Online (GitHub Pages): Cloudflare-Worker als CORS-Proxy (Code in cloudflare-worker/worker.js),
+// weil chat.kiconnect.nrw keine Browser-Anfragen von github.io erlaubt.
+// VITE_THKI_API_BASE_URL überschreibt beides, z. B. später für den Laborserver.
+const THKI_API_BASE_URL =
+  import.meta.env.VITE_THKI_API_BASE_URL ||
+  (import.meta.env.DEV ? "/thki/api/v1" : "https://offenedaten-koeln.leonard-traeger.workers.dev/api/v1");
 const EMBEDDING_API_URL = `${THKI_API_BASE_URL}/embeddings`;
 const CHAT_API_URL = `${THKI_API_BASE_URL}/chat/completions`;
 const EMBEDDING_MODEL = "qwen-qwen3-embedding-8b";
@@ -24,18 +30,11 @@ export async function searchDatasets({ query, datasets, apiKey, topK = 10, reran
 export async function createQueryEmbedding(query, apiKey) {
   const response = await fetch(EMBEDDING_API_URL, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers: apiHeaders(apiKey),
     body: JSON.stringify({ model: EMBEDDING_MODEL, input: [query] }),
   });
 
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    throw new Error(`Embedding-API-Aufruf fehlgeschlagen (${response.status} ${response.statusText}): ${errorText}`);
-  }
+  if (!response.ok) throw await apiError("Embedding-API-Aufruf", response);
   const json = await response.json();
   return json.data?.[0]?.embedding || [];
 }
@@ -87,18 +86,11 @@ export async function rerankWithMistral({ query, candidates, apiKey, topK }) {
 
   const response = await fetch(CHAT_API_URL, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers: apiHeaders(apiKey),
     body: JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    throw new Error(`Reranker-API-Aufruf fehlgeschlagen (${response.status} ${response.statusText}): ${errorText}`);
-  }
+  if (!response.ok) throw await apiError("Reranker-API-Aufruf", response);
   const json = await response.json();
   const content = json.choices?.[0]?.message?.content || "{}";
 
@@ -113,6 +105,22 @@ export async function rerankWithMistral({ query, candidates, apiKey, topK }) {
     .map((result) => candidateMap.get(String(result.candidate_id)))
     .filter(Boolean)
     .slice(0, topK);
+}
+
+function apiHeaders(apiKey) {
+  const headers = { "Content-Type": "application/json", Accept: "application/json" };
+  // Ohne eigenen Key keinen Authorization-Header senden, damit der Worker ggf. den Demo-Key nutzt.
+  const key = String(apiKey || "").trim();
+  if (key) headers.Authorization = `Bearer ${key}`;
+  return headers;
+}
+
+async function apiError(label, response) {
+  if (response.status === 401) {
+    return new Error("Kein gültiger API-Key. Bitte in den Sucheinstellungen (Zahnrad neben dem Suchfeld) einen KI:connect-API-Key eingeben.");
+  }
+  const errorText = await response.text().catch(() => "");
+  return new Error(`${label} fehlgeschlagen (${response.status} ${response.statusText}): ${errorText}`);
 }
 
 export function cosineSimilarity(a, b) {
