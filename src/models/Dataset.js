@@ -45,23 +45,12 @@ export class Dataset {
     return createDatasetSlug(this.title);
   }
 
+  // Rekonstruiert aus dem Titel (siehe createDatasetSlug). Langfristig sollte die echte URL
+  // als eigene Spalte in data.csv stehen, dann hier einfach diese Spalte verwenden.
   get originalUrl() {
-    return `https://offenedaten-koeln.de/dataset/${DATASET_URL_OVERRIDES[this.title] || this.slug}`;
+    return `https://offenedaten-koeln.de/dataset/${this.slug}`;
   }
 }
-
-const DATASET_URL_OVERRIDES = {
-  "Allgemeinbildende Schulen: Einschulungen und Nichteinschulungen nach Schulform, Geschlecht und Nationalität":
-    "allgemeinbildende-schulen-einschulungen-und-nichteinschulungen-nach-schulform-geschlecht",
-  "Berufsbildungsstatistik: Auszubildende nach Ausbildungsbereichen, Geschlecht und Nationalität":
-    "berufsbildungsstatistik-auszubildende-nach-ausbildungsbereichen-geschlecht-und",
-  "Hauptamtliche Ärztinnen und Ärzte nach deren funktionellen Stellung und Geschlecht (ab 2005)":
-    "hauptamtliche-aerztinnen-und-aerzte-nach-deren-funktionellen-stellung-und-geschlecht-ab",
-  "Landwirtschaftliche Betriebe und deren Fläche nach der Betriebswirtschaftlichen Ausrichtung.":
-    "landwirtschaftliche-betriebe-und-deren-flaeche-nach-der-betriebswirtschaftlichen",
-  "Pflegeberufe: Träger der praktischen Ausbildung und Pflegeschulen nach Art der Trägerschaft":
-    "pflegeberufe-traeger-der-praktischen-ausbildung-und-pflegeschulen-nach-art-der",
-};
 
 function parseEmbedding(value) {
   if (!value) return [];
@@ -174,11 +163,12 @@ function cleanTextValue(value) {
 // Pathauto-Modul aus dem Titel. Diese Funktion bildet dessen Standardregeln nach:
 // deutsche Transliteration, Satzzeichen entfernen (Bindestrich -> Trenner),
 // englische Füllwörter entfernen ("Container in Köln" -> "container-koeln")
-// und den Alias "dataset/<slug>" wortweise auf 100 Zeichen kürzen.
+// und den Alias "/dataset/<slug>" wortweise auf 100 Zeichen kürzen.
 const PATHAUTO_IGNORE_WORDS =
   "a|an|as|at|before|but|by|for|from|is|in|into|like|of|off|on|onto|per|since|than|the|this|that|to|up|via|with";
 const PATHAUTO_MAX_LENGTH = 100;
-const DATASET_ALIAS_PREFIX = "dataset/";
+// Mit führendem Schrägstrich: Drupal zählt ihn zum 100-Zeichen-Limit des Alias "/dataset/<slug>".
+const DATASET_ALIAS_PREFIX = "/dataset/";
 
 export function createDatasetSlug(title) {
   let text = String(title || "")

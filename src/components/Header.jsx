@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { externalLinkProps } from "../services/linkService";
+
+const EXTERNAL_NAV_LINKS = [
+  { label: "Kontakt", href: "https://www.th-koeln.de/personen/leonard.traeger/", icon: "bi-envelope" },
+  { label: "GitHub", href: "https://github.com/THKoeln-ICCT-BigDataAnalytics/offenedaten-koeln", icon: "bi-github" },
+];
 
 const THEME_STORAGE_KEY = "odk_theme";
 const THEME_OPTIONS = [
@@ -28,8 +34,15 @@ export default function Header({ onSearch, openHomePage, openDatasetsPage, pageN
       <a className="skip-link" href="#main-content">Zum Inhalt</a>
       <div className="container header-bar">
         <h1 className="header-title">
-          <a href="https://github.com/THKoeln-ICCT-BigDataAnalytics/offenedaten-koeln" target="_blank" rel="noopener noreferrer">
-            GitHub (TH Köln ICCT)
+          {/* Echter Link (Mittelklick/neuer Tab funktioniert), Klick bleibt in der App wie "Start". */}
+          <a
+            href={import.meta.env.BASE_URL}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate(openHomePage);
+            }}
+          >
+            TH Köln ICCT (Big Data Analytics)
           </a>
         </h1>
 
@@ -58,6 +71,15 @@ export default function Header({ onSearch, openHomePage, openDatasetsPage, pageN
                     Datensätze
                   </button>
                 </li>
+                {EXTERNAL_NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a className="nav-link" href={link.href} {...externalLinkProps} onClick={() => setMenuOpen(false)}>
+                      <i className={`bi ${link.icon}`} aria-hidden="true"></i>
+                      {link.label}
+                      <span className="visually-hidden"> (öffnet in neuem Tab)</span>
+                    </a>
+                  </li>
+                ))}
               </ul>
             </nav>
           </div>

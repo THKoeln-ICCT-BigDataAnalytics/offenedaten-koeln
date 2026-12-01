@@ -49,7 +49,7 @@ export default function HomePage({ onSearch, searchSettings, datasets, openDatas
         <div className="hero-image" style={{ backgroundImage: `url("${originalLinks.hero}")` }} aria-hidden="true"></div>
         <div className="container">
           <div className="hero-box">
-            <h2 className="display-5"><a target="_blank" href="https://www.offenedaten-koeln.de/" rel="noopener noreferrer">Offene Daten Köln</a>: KI-gestützte Datensuche durch das ICCT Labor der Technischen Hochschule Köln.</h2>
+            <h2 className="display-5"><a target="_blank" href="https://www.offenedaten-koeln.de/" rel="noopener noreferrer">Offene Daten Köln</a>: KI-gestützte Datensuche durch das ICCT Big Data Analytics Labor der Technischen Hochschule Köln.</h2>
             <SearchForm variant="hero" value={homeQuery} onChange={setHomeQuery} onSubmit={submit} settings={searchSettings} />
           </div>
         </div>
