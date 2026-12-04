@@ -1,4 +1,25 @@
+import { useEffect, useState } from "react";
+
 export default function SearchSettings({ id, apiKey, setApiKey, topK, setTopK, rerankerEnabled, setRerankerEnabled, onClose }) {
+  const [topKInput, setTopKInput] = useState(String(topK ?? 1));
+
+  useEffect(() => {
+    setTopKInput(String(topK ?? 1));
+  }, [topK]);
+
+  const commitTopK = (value) => {
+    const number = Number(value);
+
+    if (value === "" || Number.isNaN(number) || number < 1) {
+      setTopK(1);
+      setTopKInput("1");
+      return;
+    }
+
+    setTopK(number);
+    setTopKInput(String(number));
+  };
+
   return (
     <section className="settings-popover" id={id} aria-labelledby={`${id}-title`}>
       <div className="settings-header">
@@ -29,7 +50,31 @@ export default function SearchSettings({ id, apiKey, setApiKey, topK, setTopK, r
 
         <label className="settings-field settings-field-small">
           Top-K
-          <input type="number" className="form-control" min="1" max="100" value={topK} onChange={(e) => setTopK(Number(e.target.value))} />
+          <input
+            type="number"
+            className="form-control"
+            min="1"
+            value={topKInput}
+            onFocus={(e) => e.target.select()}
+            onBlur={(e) => commitTopK(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setTopKInput(value);
+
+              if (value === "") return;
+
+              const number = Number(value);
+
+              if (Number.isNaN(number)) return;
+
+              if (number < 1) {
+                setTopK(1);
+                return;
+              }
+
+              setTopK(number);
+            }}
+          />
         </label>
 
         <label className="switch-row">
